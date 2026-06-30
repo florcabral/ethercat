@@ -48,3 +48,9 @@ tool/ethercat
 device_drivers.md
 generated_table.md
 doxygen-output/
+
+# snap build artifacts
+*.snap
+/parts/
+/stage/
+/prime/
