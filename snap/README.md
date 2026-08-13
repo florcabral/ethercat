@@ -61,16 +61,51 @@ ethercat slaves                     # needs a running master
 `download`, etc. require a **running EtherCAT master** exposing
 `/dev/EtherCAT0`.
 
-### Manual end-to-end test (needs hardware + master)
+### Live SDO validation
 
-Full SDO read/write cannot be verified without live EtherCAT hardware and a
-running master, so verify it manually:
+The locally installed classic snap (`ighethercat` 1.6.9, revision `x1`) was
+validated on August 13, 2026 against a running IgH 1.6.10 host master and an
+Arduino Uno with an EasyCAT LAN9252 rev-2 CoE slave. The snap accessed the
+host-created `/dev/EtherCAT0` device and interoperated with the newer host
+master.
 
-1. Install and start the IgH EtherCAT master on the host (kernel modules +
-   the `ethercat` systemd/init service) so `/dev/EtherCAT0` exists.
-2. List the bus:        `ethercat slaves`
-3. Read an SDO:         `ethercat upload <slave> <index> <subindex>`
-4. Write an SDO:        `ethercat download <slave> <index> <subindex> <value>`
+```text
+$ snap run ighethercat.ethercat version
+IgH EtherCAT master 1.6.9 1.6.9-8-gbeb2bf07
+
+$ snap run ighethercat.ethercat slaves
+0  0:0  PREOP  +  Generic 32+32 bytes rev 2
+
+$ snap run ighethercat.ethercat sdos --position 0
+SDO 0x1000, "Device type"
+SDO 0x1018, "Identity object"
+SDO 0x2000, "SDO test value"
+SDO 0x2001, "Application cycles"
+
+$ snap run ighethercat.ethercat upload --position 0 --type uint32 0x2000 0
+0x89abcdef 2309737967
+
+$ snap run ighethercat.ethercat download --position 0 --type uint32 \
+    0x2000 0 0xa5a55a5a
+$ snap run ighethercat.ethercat upload --position 0 --type uint32 0x2000 0
+0xa5a55a5a 2779077210
+```
+
+The test value was then restored to `0x89ABCDEF`. Uploads through both the
+snap-packaged 1.6.9 CLI and the host 1.6.10 CLI returned `0x89abcdef`.
+
+To repeat the hardware test, start the host master so `/dev/EtherCAT0` exists,
+then use `--position` to select one slave. IgH takes index and subindex as
+positional arguments; it does not support `--index` or `--subindex` options:
+
+```sh
+snap run ighethercat.ethercat slaves
+snap run ighethercat.ethercat sdos --position 0
+snap run ighethercat.ethercat upload --position 0 --type uint32 0x2000 0
+snap run ighethercat.ethercat download --position 0 --type uint32 \
+  0x2000 0 0x89abcdef
+snap run ighethercat.ethercat upload --position 0 --type uint32 0x2000 0
+```
 
 ## Confinement
 
