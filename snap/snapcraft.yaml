@@ -34,7 +34,8 @@ parts:
     plugin: autotools
     # Pulled from upstream git so the build tree is clean and `./bootstrap`
     # regenerates configure/Makefiles from scratch. To build from this local
-    # checkout instead, replace the two `source*` lines with `source: ..`
+    # checkout instead, run Snapcraft from the repository root and replace
+    # the three source lines below with `source: .`
     source: https://gitlab.com/etherlab.org/ethercat.git
     source-type: git
     source-branch: stable-1.6

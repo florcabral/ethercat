@@ -10,6 +10,9 @@ talking to a **running** EtherCAT master through that master's character
 device, `/dev/EtherCAT0` (or `/dev/EtherCATn`). Without a running master on
 the host the tool can print its version/help but cannot touch a bus.
 
+For a hands-on development walkthrough that changes the IgH C++ source and
+packages the modified binary, see [TUTORIAL.md](TUTORIAL.md).
+
 ## Build
 
 Requires `snapcraft` and LXD.
